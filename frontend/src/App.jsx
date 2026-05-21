@@ -27,9 +27,9 @@ function exportCSV(contacts) {
   URL.revokeObjectURL(url);
 }
 
-function NavItem({ icon, label, active }) {
+function NavItem({ icon, label, active, onClick }) {
   return (
-    <button className={`nav-item${active ? ' nav-item--active' : ''}`}>
+    <button className={`nav-item${active ? ' nav-item--active' : ''}`} onClick={onClick}>
       <span className="nav-icon">{icon}</span>
       <span>{label}</span>
     </button>
@@ -56,6 +56,7 @@ function App() {
   const [confirmDelete, setConfirmDelete] = useState({ open: false, contact: null });
   const [toast, setToast]               = useState(null);
   const [sidebarOpen, setSidebarOpen]   = useState(false);
+  const [page, setPage]                 = useState('dashboard');
   const searchTimeout = useRef(null);
 
   const showToast = (message, type = 'success') =>
@@ -130,10 +131,10 @@ function App() {
 
         <nav className="sidebar-nav">
           <span className="nav-section">MENU</span>
-          <NavItem icon="📊" label="Dashboard" active />
-          <NavItem icon="👥" label="Membros" />
-          <NavItem icon="🏢" label="Departamentos" />
-          <NavItem icon="⭐" label="Habilidades" />
+          <NavItem icon="📊" label="Dashboard" active={page === 'dashboard'} onClick={() => setPage('dashboard')} />
+          <NavItem icon="👥" label="Membros" active={page === 'membros'} onClick={() => setPage('membros')} />
+          <NavItem icon="🏢" label="Departamentos" active={page === 'departamentos'} onClick={() => setPage('departamentos')} />
+          <NavItem icon="⭐" label="Habilidades" active={page === 'habilidades'} onClick={() => setPage('habilidades')} />
         </nav>
 
         <div className="sidebar-bottom">
@@ -187,19 +188,42 @@ function App() {
         </header>
 
         <div className="content">
-          <div className="page-header">
-            <h1 className="page-title">Dashboard</h1>
-            <p className="page-sub">Bem-vindo de volta! Gerencie sua equipe.</p>
-          </div>
+          {page === 'dashboard' && (
+            <>
+              <div className="page-header">
+                <h1 className="page-title">Dashboard</h1>
+                <p className="page-sub">Bem-vindo de volta! Gerencie sua equipe.</p>
+              </div>
+              <div className="stats-grid">
+                <StatCard icon="👥" label="Total Membros"   value={loading ? '…' : contacts.length} accent />
+                <StatCard icon="✅" label="Membros Ativos"  value={loading ? '…' : contacts.length} />
+                <StatCard icon="✨" label="Novos na Semana" value={loading ? '…' : newThisWeek} />
+                <StatCard icon="🕐" label="Última Adição"   value={loading ? '…' : fmtDate(mostRecent?.createdAt)} />
+              </div>
+            </>
+          )}
+          {page === 'membros' && (
+            <div className="page-header">
+              <h1 className="page-title">Membros</h1>
+              <p className="page-sub">Gerencie os membros da equipe.</p>
+            </div>
+          )}
+          {page === 'departamentos' && (
+            <div className="state-box" style={{ marginTop: 64 }}>
+              <div className="empty-emoji">🏢</div>
+              <h3 className="state-title">Departamentos</h3>
+              <p className="state-sub">Esta funcionalidade estará disponível em breve.</p>
+            </div>
+          )}
+          {page === 'habilidades' && (
+            <div className="state-box" style={{ marginTop: 64 }}>
+              <div className="empty-emoji">⭐</div>
+              <h3 className="state-title">Habilidades</h3>
+              <p className="state-sub">Esta funcionalidade estará disponível em breve.</p>
+            </div>
+          )}
 
-          <div className="stats-grid">
-            <StatCard icon="👥" label="Total Membros"      value={loading ? '…' : contacts.length} accent />
-            <StatCard icon="✅" label="Membros Ativos"     value={loading ? '…' : contacts.length} />
-            <StatCard icon="✨" label="Novos na Semana"    value={loading ? '…' : newThisWeek} />
-            <StatCard icon="🕐" label="Última Adição"      value={loading ? '…' : fmtDate(mostRecent?.createdAt)} />
-          </div>
-
-          <div className="table-card">
+          {(page === 'dashboard' || page === 'membros') && <div className="table-card">
             <div className="table-card-header">
               <h2 className="table-title">Membros da Equipe</h2>
               <div className="table-header-actions">
@@ -275,7 +299,7 @@ function App() {
                 {contacts.length} membro{contacts.length !== 1 ? 's' : ''} encontrado{contacts.length !== 1 ? 's' : ''}
               </div>
             )}
-          </div>
+          </div>}
         </div>
       </div>
 
